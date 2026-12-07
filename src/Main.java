@@ -51,9 +51,7 @@ public class Main {
                     }
                 }
                 case 4 -> {
-                    System.out.print("Posición (iniciando en 1): ");
-                    int pos = scanner.nextInt();
-                    scanner.nextLine();
+                    int pos = leerEntero(scanner, "Posición (iniciando en 1): ");
                     Cancion c = leerCancion(scanner);
                     if (playlist.insertarEnPosicion(pos, c)) {
                         System.out.println("Canción insertada en la posición " + pos + ".");
@@ -72,9 +70,7 @@ public class Main {
                     }
                 }
                 case 6 -> {
-                    System.out.print("ID a eliminar: ");
-                    int id = scanner.nextInt();
-                    scanner.nextLine();
+                    int id = leerEntero(scanner, "ID a eliminar: ");
                     System.out.println(playlist.eliminarPorId(id)
                             ? "Canción eliminada." : "No se encontró el ID.");
                 }
@@ -96,17 +92,46 @@ public class Main {
     }
 
     private static Cancion leerCancion(Scanner scanner) {
-        System.out.print("ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = leerEntero(scanner, "ID: ");
         System.out.print("Título: ");
         String titulo = scanner.nextLine();
         System.out.print("Artista: ");
         String artista = scanner.nextLine();
-        System.out.print("Duración en segundos: ");
-        int duracion = scanner.nextInt();
-        scanner.nextLine();
+        int duracion = leerEnteroPositivo(scanner, "Duración en segundos: ");
         return new Cancion(id, titulo, artista, duracion);
+    }
+
+    /**
+     * Lee un número entero del teclado. Si el usuario escribe letras,
+     * no se rompe el programa: vuelve a pedir el número.
+     * Es la misma idea que ya usas para leer la opción del menú,
+     * pero como método reutilizable para no repetir el while en cada caso.
+     */
+    private static int leerEntero(Scanner scanner, String mensaje) {
+        System.out.print(mensaje);
+        while (!scanner.hasNextInt()) {
+            System.out.print("Ingresa un número válido: ");
+            scanner.next(); // descarta lo que no era número
+        }
+        int valor = scanner.nextInt();
+        scanner.nextLine(); // limpiar salto de línea
+        return valor;
+    }
+
+    /**
+     * Como leerEntero, pero además exige que el número sea mayor a 0.
+     * Sin esto, una duración de 0 o negativa haría que el constructor
+     * de Cancion lanzara IllegalArgumentException y el programa se cerrara.
+     */
+    private static int leerEnteroPositivo(Scanner scanner, String mensaje) {
+        int valor;
+        do {
+            valor = leerEntero(scanner, mensaje);
+            if (valor <= 0) {
+                System.out.println("Debe ser mayor a 0, intenta de nuevo.");
+            }
+        } while (valor <= 0);
+        return valor;
     }
 
     private static void ejecutarPruebas() {
